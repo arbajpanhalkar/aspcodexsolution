@@ -1,1 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ASP Codex Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<!-- ✅ EmailJS loaded FIRST in <head> -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>emailjs.init("-6xiLfmcxjnDKFJe8");</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#020d1a;--bg2:#041628;--card:rgba(4,28,56,.7);
+  --cyan:#00d4ff;--blue:#0055ff;--gold:#f59e0b;
+  --green:#10b981;--purple:#a855f7;--orange:#f97316;
+  --text:#e2f0ff;--muted:#7aa8cc;
+  --border:rgba(0,212,255,.15);
+  --glow:0 0 30px rgba(0,212,255,.4);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+canvas#cvs{position:fixed;inset:0;z-index:0;pointer-events:none;}
+nav{position:fixed;top:0;width:100%;z-index:999;background:rgba(2,10,22,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:14px 0;transition:.3s;}
+nav.sc{box-shadow:var(--glow);}
+.nav-inner{max-width:1200px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;color:#fff;text-decoration:none;letter-spacing:1px;}
+.logo span{color:var(--cyan);}
+.nav-links{display:flex;align-items:center;gap:4px;}
+.nl{color:var(--text);text-decoration:none;padding:8px 16px;font-weight:600;font-size:.88rem;letter-spacing:.4px;border-radius:8px;transition:.3s;position:relative;}
+.nl::after{content:'';position:absolute;bottom:4px;left:50%;width:0;height:2px;background:var(--cyan);transform:translateX(-50%);transition:.3s;border-radius:2px;}
+.nl:hover,.nl.act{color:var(--cyan);}
+.nl:hover::after,.nl.act::after{width:55%;}
+.nav-cta{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#000!important;border-radius:30px;padding:9px 24px!important;font-weight:700;box-shadow:0 0 18px rgba(0,212,255,.35);transition:.3s;}
+.nav-cta:hover{box-shadow:var(--glow);color:#fff!important;transform:translateY(-2px);}
+.nav-cta::after{display:none;}
+.hbg{display:none;background:none;border:1px solid var(--border);color:var(--cyan);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:1rem;}
+.mob-menu{display:none;background:rgba(2,10,22,.97);border-bottom:1px solid var(--border);padding:16px 24px 20px;}
+.mob-menu a{display:block;padding:12px 0;color:var(--text);text-decoration:none;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05);}
+.mob-menu a:hover{color:var(--cyan);}
+section{position:relative;z-index:1;}
+.wrap{max-width:1200px;margin:auto;padding:0 24px;}
+.sp{padding:110px 0;}
+.lbl{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:8px;}
+.h2{font-family:'Orbitron',monospace;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;color:#fff;margin-bottom:12px;}
+.sub{color:var(--muted);font-size:.93rem;max-width:560px;margin:0 auto;line-height:1.85;font-family:'Exo 2',sans-serif;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.3),transparent);}
+.fu{opacity:0;transform:translateY(30px);transition:.7s;}
+.fl{opacity:0;transform:translateX(-30px);transition:.7s;}
+.fr{opacity:0;transform:translateX(30px);transition:.7s;}
+.vis{opacity:1!important;transform:none!important;}
+.btn-g{display:inline-block;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;padding:13px 36px;border-radius:50px;font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;letter-spacing:1px;text-decoration:none;box-shadow:0 0 26px rgba(0,212,255,.4);transition:.3s;border:none;cursor:pointer;}
+.btn-g:hover{box-shadow:0 0 50px rgba(0,212,255,.65);transform:translateY(-3px);color:#fff;}
+.btn-o{display:inline-block;background:transparent;border:2px solid rgba(0,212,255,.4);color:var(--cyan);padding:11px 34px;border-radius:50px;font-family:'Orbitron',monospace;font-size:.78rem;font-weight:600;letter-spacing:1px;text-decoration:none;transition:.3s;}
+.btn-o:hover{border-color:var(--cyan);background:rgba(0,212,255,.1);box-shadow:var(--glow);color:var(--cyan);}
+#home{min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-top:80px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 50% 40%,rgba(0,70,200,.18) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 80% 15%,rgba(0,212,255,.12) 0%,transparent 60%);}
+.orb{position:absolute;border-radius:50%;filter:blur(75px);opacity:.2;}
+.o1{width:500px;height:500px;background:#0044ff;top:-150px;right:-120px;animation:ob 10s ease-in-out infinite;}
+.o2{width:350px;height:350px;background:#00d4ff;bottom:-100px;left:-100px;animation:ob 13s ease-in-out infinite 4s;}
+.o3{width:250px;height:250px;background:#6600cc;top:50%;left:50%;animation:ob 8s ease-in-out infinite 6s;}
+@keyframes ob{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-25px) scale(1.07);}}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;min-height:calc(100vh - 80px);padding:40px 0;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.28);color:var(--cyan);padding:7px 20px;border-radius:30px;font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:22px;animation:pb 3s infinite;}
+@keyframes pb{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,.3);}50%{box-shadow:0 0 0 10px rgba(0,212,255,0);}}
+.hero h1{font-family:'Orbitron',monospace;font-size:clamp(2.5rem,5vw,4.4rem);font-weight:900;line-height:1.05;margin-bottom:18px;}
+.h1a{color:#fff;display:block;}
+.h1b{color:transparent;-webkit-text-stroke:2px var(--cyan);display:block;text-shadow:0 0 60px rgba(0,212,255,.2);}
+.h1c{font-size:clamp(.75rem,1.4vw,1rem);color:var(--muted);letter-spacing:6px;display:block;margin-top:6px;font-weight:400;}
+.hero-p{font-size:1rem;color:var(--muted);margin-bottom:32px;max-width:520px;line-height:1.85;font-family:'Exo 2',sans-serif;}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:32px;margin-top:40px;padding-top:28px;border-top:1px solid rgba(0,212,255,.1);flex-wrap:wrap;}
+.sn{font-family:'Orbitron',monospace;font-size:1.9rem;font-weight:900;color:var(--cyan);display:block;}
+.sl{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.hero-vis{display:flex;justify-content:center;align-items:center;position:relative;min-height:420px;}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(0,212,255,.12);left:50%;top:50%;transform:translate(-50%,-50%);}
+.rg1{width:280px;height:280px;animation:sp 20s linear infinite;}
+.rg2{width:380px;height:380px;animation:sp 30s linear infinite reverse;border-color:rgba(0,100,255,.1);}
+.rg3{width:500px;height:500px;animation:sp 45s linear infinite;border-color:rgba(0,212,255,.06);}
+@keyframes sp{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.hero-card{background:rgba(4,24,52,.8);border:1px solid rgba(0,212,255,.22);border-radius:24px;padding:50px 60px;text-align:center;backdrop-filter:blur(20px);box-shadow:0 0 80px rgba(0,212,255,.12);animation:hf 7s ease-in-out infinite;position:relative;z-index:1;}
+@keyframes hf{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+.hero-card::before{content:'';position:absolute;inset:-1px;border-radius:24px;background:linear-gradient(135deg,rgba(0,212,255,.2),transparent,rgba(0,80,255,.12));z-index:-1;}
+.asp-big{font-family:'Orbitron',monospace;font-size:5rem;font-weight:900;color:#fff;text-shadow:0 0 40px rgba(0,212,255,.7);}
+.codex-tag{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;color:var(--cyan);letter-spacing:5px;display:block;}
+.sol-tag{font-size:.7rem;letter-spacing:8px;color:var(--muted);margin-top:8px;}
+#about{background:rgba(4,14,32,.5);}
+.about-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:60px;align-items:center;}
+.about-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:44px;text-align:center;position:relative;overflow:hidden;}
+.about-card::before{content:'';position:absolute;width:180px;height:180px;background:radial-gradient(circle,rgba(0,212,255,.12) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);}
+.founder-icon{font-size:5rem;display:block;margin-bottom:14px;}
+.founder-name{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:#fff;}
+.founder-role{color:var(--cyan);font-size:.85rem;letter-spacing:2px;margin-top:4px;}
+.skill-row{margin:24px 0 6px;}
+.sk-label{display:flex;justify-content:space-between;margin-bottom:5px;font-size:.82rem;font-weight:600;}
+.sk-bar{height:5px;background:rgba(0,212,255,.1);border-radius:10px;overflow:hidden;}
+.sk-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width 1.3s ease;}
+.about-pts .pt{display:flex;gap:14px;margin-bottom:22px;align-items:flex-start;}
+.pt-num{font-family:'Orbitron',monospace;font-size:1.7rem;font-weight:900;color:rgba(0,212,255,.2);line-height:1;min-width:36px;}
+.pt h5{font-weight:700;color:#fff;margin-bottom:3px;font-size:.95rem;}
+.pt p{font-size:.86rem;color:var(--muted);line-height:1.75;margin:0;font-family:'Exo 2',sans-serif;}
+.tech-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.tt{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);color:var(--cyan);padding:4px 14px;border-radius:20px;font-size:.76rem;font-weight:600;}
+#services{background:var(--bg);}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;}
+.svc{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:36px 28px;text-align:center;transition:.4s;position:relative;overflow:hidden;}
+.svc::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,212,255,.07) 0%,transparent 55%);opacity:0;transition:.4s;}
+.svc:hover{border-color:rgba(0,212,255,.4);transform:translateY(-10px);box-shadow:0 22px 60px rgba(0,212,255,.13);}
+.svc:hover::before{opacity:1;}
+.svc-icon{width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem;}
+.si1{background:linear-gradient(135deg,rgba(0,100,255,.3),rgba(0,212,255,.2));border:1px solid rgba(0,212,255,.3);color:var(--cyan);}
+.si2{background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(0,212,255,.15));border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+.si3{background:linear-gradient(135deg,rgba(16,185,129,.25),rgba(0,212,255,.1));border:1px solid rgba(16,185,129,.3);color:var(--green);}
+.si4{background:linear-gradient(135deg,rgba(249,115,22,.25),rgba(251,191,36,.1));border:1px solid rgba(249,115,22,.3);color:var(--orange);}
+.si5{background:linear-gradient(135deg,rgba(239,68,68,.25),rgba(255,100,0,.1));border:1px solid rgba(239,68,68,.3);color:#f87171;}
+.si6{background:linear-gradient(135deg,rgba(245,158,11,.25),rgba(255,200,0,.1));border:1px solid rgba(245,158,11,.3);color:var(--gold);}
+.svc h4{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;margin-bottom:10px;color:#fff;}
+.svc p{font-size:.85rem;color:var(--muted);line-height:1.75;font-family:'Exo 2',sans-serif;}
+.price-tag{display:inline-block;margin-top:14px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);color:var(--cyan);padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px;}
+.price-card{border-radius:20px;padding:40px;position:relative;overflow:hidden;}
+.pc1{background:rgba(0,100,255,.07);border:1px solid rgba(0,100,255,.25);}
+.pc2{background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.3);}
+.price-card .price-n{font-family:'Orbitron',monospace;font-size:2.8rem;font-weight:900;}
+.pc1 .price-n{color:var(--cyan);}
+.pc2 .price-n{color:var(--orange);}
+.price-card h3{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:#fff;margin:6px 0 12px;}
+.price-card ul{list-style:none;padding:0;margin:0 0 24px;}
+.price-card ul li{font-size:.87rem;color:var(--muted);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;font-family:'Exo 2',sans-serif;}
+.price-card ul li i{color:var(--green);font-size:.75rem;}
+#projects{background:rgba(4,14,32,.5);}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:40px;}
+.fb{background:rgba(0,212,255,.07);border:1px solid var(--border);color:var(--muted);padding:8px 22px;border-radius:30px;font-size:.8rem;font-weight:600;cursor:pointer;transition:.3s;}
+.fb:hover,.fb.ac{background:rgba(0,212,255,.15);border-color:rgba(0,212,255,.5);color:var(--cyan);box-shadow:var(--glow);}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:.4s;}
+.pc:hover{transform:translateY(-8px);border-color:rgba(0,212,255,.4);box-shadow:0 20px 56px rgba(0,212,255,.12);}
+.pc-thumb{height:170px;display:flex;align-items:center;justify-content:center;font-size:3.8rem;position:relative;}
+.pc-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(4,24,52,.9) 100%);}
+.bg1{background:linear-gradient(135deg,#020c20,#041e40);}
+.bg2{background:linear-gradient(135deg,#150060,#3a0080);}
+.bg3{background:linear-gradient(135deg,#002810,#005820);}
+.bg4{background:linear-gradient(135deg,#2a1000,#5a2200);}
+.pc-body{padding:22px;}
+.pc-cat{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.pc h5{font-family:'Orbitron',monospace;font-size:.87rem;font-weight:700;color:#fff;margin-bottom:7px;}
+.pc p{font-size:.83rem;color:var(--muted);line-height:1.65;font-family:'Exo 2',sans-serif;}
+.pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;}
+.ptag{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.15);color:var(--muted);padding:3px 9px;border-radius:8px;font-size:.69rem;font-weight:600;}
+.pc-links{display:flex;gap:8px;margin-top:14px;}
+.pl{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:.75rem;font-weight:700;letter-spacing:.4px;text-decoration:none;transition:.3s;border:1px solid rgba(0,212,255,.25);color:var(--cyan);}
+.pl:hover{background:rgba(0,212,255,.1);color:var(--cyan);}
+.pl.pri{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;border:none;}
+.pl.pri:hover{box-shadow:var(--glow);color:#fff;}
+#reviews{background:var(--bg);}
+.rev-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:48px;}
+.rs{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;text-align:center;}
+.rs-n{font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:900;}
+.rs-l{font-size:.75rem;color:var(--muted);margin-top:4px;}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.rv{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:32px 28px;transition:.4s;position:relative;overflow:hidden;}
+.rv::before{content:'\201C';position:absolute;top:-8px;left:18px;font-size:7rem;color:rgba(0,212,255,.05);font-family:Georgia,serif;line-height:1;}
+.rv:hover{border-color:rgba(0,212,255,.4);transform:translateY(-6px);box-shadow:0 18px 55px rgba(0,212,255,.1);}
+.stars{color:var(--gold);font-size:.95rem;margin-bottom:14px;letter-spacing:1px;}
+.rv-txt{font-size:.88rem;color:var(--muted);line-height:1.8;font-family:'Exo 2',sans-serif;font-style:italic;margin-bottom:18px;}
+.rv-auth{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.05);}
+.rv-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-weight:900;font-size:.9rem;color:#fff;flex-shrink:0;}
+.rv-name{font-weight:700;color:#fff;font-size:.88rem;}
+.rv-loc{font-size:.75rem;color:var(--muted);}
+.rv-svc{display:inline-block;margin-top:3px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);color:var(--cyan);padding:2px 9px;border-radius:8px;font-size:.68rem;font-weight:600;}
+.rev-form{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:44px;margin-top:56px;}
+.inp{width:100%;background:rgba(0,18,45,.5)!important;border:1px solid rgba(0,212,255,.2)!important;color:var(--text)!important;border-radius:12px;padding:13px 17px;font-size:.9rem;font-family:'Exo 2',sans-serif;transition:.3s;outline:none;}
+.inp::placeholder{color:rgba(122,168,204,.4)!important;}
+.inp:focus{border-color:var(--cyan)!important;box-shadow:0 0 0 3px rgba(0,212,255,.1)!important;}
+select.inp option{background:#041628;color:var(--text);}
+label{display:block;color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.5px;margin-bottom:6px;}
+.star-pick{display:flex;gap:7px;}
+.sp-s{font-size:1.5rem;cursor:pointer;color:rgba(255,255,255,.2);transition:.2s;}
+.sp-s.ac,.sp-s:hover{color:var(--gold);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.form-g{margin-bottom:18px;}
+#contact{background:rgba(4,14,32,.5);}
+.contact-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:start;}
+.form-wrap{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:48px 42px;}
+.c-aside{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;}
+.c-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.c-item:last-of-type{border-bottom:none;}
+.c-ico{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,rgba(0,100,255,.3),rgba(0,212,255,.2));border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:.88rem;flex-shrink:0;}
+.c-item h6{margin:0 0 2px;font-size:.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.c-item p{margin:0;font-size:.92rem;color:var(--text);font-weight:600;}
+.quick-btns{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+.qb{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;font-size:.82rem;font-weight:700;text-decoration:none;transition:.3s;letter-spacing:.4px;}
+.qb-call{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;box-shadow:0 0 20px rgba(0,212,255,.3);}
+.qb-call:hover{box-shadow:var(--glow);transform:translateY(-2px);color:#fff;}
+.qb-wa{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);color:#25d366;}
+.qb-wa:hover{background:rgba(37,211,102,.18);box-shadow:0 0 20px rgba(37,211,102,.25);transform:translateY(-2px);color:#25d366;}
+.qb-mail{background:transparent;border:1px solid rgba(0,212,255,.3);color:var(--cyan);}
+.qb-mail:hover{background:rgba(0,212,255,.1);transform:translateY(-2px);color:var(--cyan);}
+.alert-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.4);color:#34d399;border-radius:12px;padding:13px 18px;display:none;margin-top:12px;font-size:.88rem;}
+.alert-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#f87171;border-radius:12px;padding:13px 18px;display:none;margin-top:12px;font-size:.88rem;}
+footer{background:rgba(1,5,12,.97);border-top:1px solid rgba(0,212,255,.1);padding:72px 0 28px;}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+.foot-logo{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:900;color:#fff;}
+.foot-logo span{color:var(--cyan);}
+.foot-about{color:var(--muted);font-size:.84rem;margin-top:12px;line-height:1.85;font-family:'Exo 2',sans-serif;max-width:300px;}
+.socials{display:flex;gap:10px;margin-top:18px;}
+.sc-i{width:38px;height:38px;border-radius:9px;border:1px solid rgba(0,212,255,.2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;text-decoration:none;transition:.3s;}
+.sc-i:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.09);box-shadow:var(--glow);}
+.foot-h{font-weight:700;color:var(--cyan);font-size:.76rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+.foot-ul{list-style:none;padding:0;}
+.foot-ul li{margin-bottom:10px;}
+.foot-ul a{color:var(--muted);font-size:.86rem;text-decoration:none;display:flex;align-items:center;gap:7px;transition:.3s;}
+.foot-ul a::before{content:'▸';color:rgba(0,212,255,.3);transition:.3s;}
+.foot-ul a:hover{color:var(--cyan);}
+.foot-ul a:hover::before{color:var(--cyan);}
+.foot-ci{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.foot-ci i{color:var(--cyan);width:15px;font-size:.85rem;}
+.foot-ci span{color:var(--muted);font-size:.83rem;}
+.foot-bottom{padding-top:24px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.foot-bottom p{color:var(--muted);font-size:.78rem;margin:0;}
+.foot-bottom-links{display:flex;gap:18px;}
+.foot-bottom-links a{color:var(--muted);font-size:.78rem;text-decoration:none;transition:.3s;}
+.foot-bottom-links a:hover{color:var(--cyan);}
+#sct{position:fixed;bottom:26px;right:26px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));border:none;color:#fff;font-size:.95rem;cursor:pointer;box-shadow:0 0 20px rgba(0,212,255,.4);opacity:0;transform:translateY(20px);transition:.3s;z-index:990;}
+#sct.show{opacity:1;transform:translateY(0);}
+#sct:hover{box-shadow:var(--glow);transform:translateY(-3px);}
+@media(max-width:1024px){.svc-grid{grid-template-columns:repeat(2,1fr);}.proj-grid{grid-template-columns:repeat(2,1fr);}.rev-grid{grid-template-columns:repeat(2,1fr);}.rev-stats{grid-template-columns:repeat(2,1fr);}.foot-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.hero-grid{grid-template-columns:1fr;gap:0;}.hero-vis{display:none;}.about-grid{grid-template-columns:1fr;}.contact-grid{grid-template-columns:1fr;}.price-grid{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}.svc-grid,.proj-grid,.rev-grid{grid-template-columns:1fr;}.rev-stats{grid-template-columns:repeat(2,1fr);}.foot-grid{grid-template-columns:1fr;}.form-wrap{padding:28px 20px;}.foot-bottom{flex-direction:column;text-align:center;}.hbg{display:block;}.nav-links{display:none;}}
+</style>
+</head>
+<body>
+<canvas id="cvs"></canvas>
 
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#home">ASP <span>Codex</span> Solutions</a>
+    <div class="nav-links" id="navLinks">
+      <a class="nl act" href="#home">Home</a>
+      <a class="nl" href="#about">About</a>
+      <a class="nl" href="#services">Services</a>
+      <a class="nl" href="#projects">Projects</a>
+      <a class="nl" href="#reviews">Reviews</a>
+      <a class="nl" href="#contact">Contact</a>
+      <a class="nl nav-cta" href="#contact">Get Started</a>
+    </div>
+    <button class="hbg" onclick="toggleNav()"><i class="fas fa-bars"></i></button>
+  </div>
+  <div class="mob-menu" id="mobMenu">
+    <a href="#home" onclick="closeNav()">🏠 Home</a>
+    <a href="#about" onclick="closeNav()">👤 About</a>
+    <a href="#services" onclick="closeNav()">⚙️ Services</a>
+    <a href="#projects" onclick="closeNav()">💼 Projects</a>
+    <a href="#reviews" onclick="closeNav()">⭐ Reviews</a>
+    <a href="#contact" onclick="closeNav()">📬 Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge"><i class="fas fa-rocket"></i>&nbsp; Smart IT. Smart Future.</div>
+        <h1><span class="h1a">ASP</span><span class="h1b">CODEX</span><span class="h1c">— SOLUTIONS —</span></h1>
+        <p class="hero-p">We craft powerful digital experiences — stunning websites, mobile apps, custom software & complete IT support. Your success is our code.</p>
+        <div class="hero-btns">
+          <a href="#contact" class="btn-g">Start a Project</a>
+          <a href="#services" class="btn-o">Explore Services</a>
+        </div>
+        <div class="hero-stats">
+          <div><span class="sn" data-c="50">0</span><span class="sl">Projects</span></div>
+          <div><span class="sn" data-c="30">0</span><span class="sl">Clients</span></div>
+          <div><span class="sn" data-c="6">0</span><span class="sl">Services</span></div>
+          <div><span class="sn" data-c="100">0</span><span class="sl">% Satisfied</span></div>
+        </div>
+      </div>
+      <div class="hero-vis">
+        <div class="ring rg1"></div><div class="ring rg2"></div><div class="ring rg3"></div>
+        <div class="hero-card">
+          <div class="asp-big">ASP</div>
+          <span class="codex-tag">CODEX</span>
+          <div class="sol-tag">— SOLUTIONS —</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about" class="sp">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:52px;" class="fu">
+      <div class="lbl">Who We Are</div>
+      <div class="h2">About ASP Codex Solutions</div>
+      <p class="sub">A passionate tech company from India, dedicated to building digital solutions that drive real business growth.</p>
+    </div>
+    <div class="about-grid">
+      <div class="fl">
+        <div class="about-card">
+          <span class="founder-icon">👨‍💻</span>
+          <div class="founder-name">Arbaj Panhalkar</div>
+          <div class="founder-role">Founder & Lead Developer</div>
+          <div class="tech-tags"><span class="tt">Web Dev</span><span class="tt">Mobile Apps</span><span class="tt">Software Dev</span><span class="tt">IT Support</span><span class="tt">UI/UX</span><span class="tt">Database</span></div>
+          <div class="skill-row"><div class="sk-label"><span>Web Development</span><span style="color:var(--cyan)">95%</span></div><div class="sk-bar"><div class="sk-fill" data-w="95"></div></div></div>
+          <div class="skill-row"><div class="sk-label"><span>Mobile App Dev</span><span style="color:var(--purple)">88%</span></div><div class="sk-bar"><div class="sk-fill" data-w="88" style="background:linear-gradient(90deg,var(--purple),#5500ff)"></div></div></div>
+          <div class="skill-row"><div class="sk-label"><span>Custom Software</span><span style="color:var(--green)">90%</span></div><div class="sk-bar"><div class="sk-fill" data-w="90" style="background:linear-gradient(90deg,var(--green),#007040)"></div></div></div>
+          <div class="skill-row"><div class="sk-label"><span>IT Support</span><span style="color:var(--gold)">92%</span></div><div class="sk-bar"><div class="sk-fill" data-w="92" style="background:linear-gradient(90deg,var(--gold),var(--orange))"></div></div></div>
+        </div>
+      </div>
+      <div class="about-pts fr">
+        <div class="lbl">Our Story</div>
+        <div class="h2" style="font-size:clamp(1.3rem,2.5vw,1.9rem);">Built on Passion,<br>Driven by Innovation</div>
+        <p style="color:var(--muted);line-height:1.85;margin:14px 0 28px;font-family:'Exo 2',sans-serif;">ASP Codex Solutions was founded with a clear vision — to make cutting-edge technology accessible and affordable for every business. From startups to enterprises, we deliver digital solutions that work, scale, and impress.</p>
+        <div class="pt"><div class="pt-num">01</div><div><h5>Client-First Philosophy</h5><p>Your requirements are our blueprint. We listen deeply, plan meticulously, and execute with complete transparency.</p></div></div>
+        <div class="pt"><div class="pt-num">02</div><div><h5>Affordable & High Quality</h5><p>Startup-friendly pricing with enterprise-grade output. Great tech should be accessible to all businesses.</p></div></div>
+        <div class="pt"><div class="pt-num">03</div><div><h5>On-Time Delivery</h5><p>Deadlines are commitments. We respect your timeline and deliver quality work within agreed schedules.</p></div></div>
+        <div class="pt"><div class="pt-num">04</div><div><h5>Long-Term Partnership</h5><p>Ongoing support, updates, and growth-focused guidance whenever you need us.</p></div></div>
+        <div style="display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;"><a href="#contact" class="btn-g">Work With Us</a><a href="#services" class="btn-o">Our Services</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services" class="sp">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:16px;" class="fu">
+      <div class="lbl">What We Offer</div>
+      <div class="h2">Our Core Services</div>
+      <p class="sub">From concept to deployment, we handle every layer of your digital ecosystem with precision and expertise.</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc fu"><div class="svc-icon si1"><i class="fas fa-globe"></i></div><h4>Website Development</h4><p>Responsive, blazing-fast, visually stunning websites. From landing pages to complex web portals.</p><div><span class="price-tag">Static: ₹6,000</span>&nbsp;<span class="price-tag">Dynamic: ₹15,000</span></div></div>
+      <div class="svc fu"><div class="svc-icon si2"><i class="fas fa-mobile-alt"></i></div><h4>Mobile App Development</h4><p>Cross-platform iOS & Android apps crafted for performance and intuitive user experience.</p><div><span class="price-tag">Custom Quote</span></div></div>
+      <div class="svc fu"><div class="svc-icon si3"><i class="fas fa-laptop-code"></i></div><h4>Custom Software Solutions</h4><p>Tailor-made software systems engineered for your unique business logic, ERP, CRM needs.</p><div><span class="price-tag">Custom Quote</span></div></div>
+      <div class="svc fu"><div class="svc-icon si4"><i class="fas fa-tools"></i></div><h4>Complete IT Support</h4><p>Maintenance, troubleshooting, network setup, server management and round-the-clock assistance.</p><div><span class="price-tag">Monthly Plans</span></div></div>
+      <div class="svc fu"><div class="svc-icon si5"><i class="fas fa-palette"></i></div><h4>UI/UX Design</h4><p>User-centered designs that delight and convert. Wireframes, prototypes and polished interfaces.</p><div><span class="price-tag">Custom Quote</span></div></div>
+      <div class="svc fu"><div class="svc-icon si6"><i class="fas fa-database"></i></div><h4>Database & API Solutions</h4><p>Robust database design, RESTful API development, third-party integrations and cloud deployment.</p><div><span class="price-tag">Custom Quote</span></div></div>
+    </div>
+    <div style="text-align:center;margin:56px 0 24px;" class="fu">
+      <div class="lbl">Website Pricing</div>
+      <div class="h2" style="font-size:1.7rem;">Transparent & Affordable</div>
+    </div>
+    <div class="price-grid fu">
+      <div class="price-card pc1">
+        <div class="price-n">₹6,000</div><h3>Static Website</h3>
+        <ul><li><i class="fas fa-check"></i>Up to 5 Pages</li><li><i class="fas fa-check"></i>Fully Responsive Design</li><li><i class="fas fa-check"></i>SEO Optimised</li><li><i class="fas fa-check"></i>Contact Form</li><li><i class="fas fa-check"></i>Fast Delivery (3–5 Days)</li></ul>
+        <a href="#contact" class="btn-g">Get Started</a>
+      </div>
+      <div class="price-card pc2">
+        <div class="price-n">₹15,000</div><h3>Dynamic Website</h3>
+        <ul><li><i class="fas fa-check"></i>Unlimited Pages</li><li><i class="fas fa-check"></i>Admin Panel & Database</li><li><i class="fas fa-check"></i>User Authentication</li><li><i class="fas fa-check"></i>Payment Gateway Ready</li><li><i class="fas fa-check"></i>3 Months Free Support</li></ul>
+        <a href="#contact" class="btn-g" style="background:linear-gradient(135deg,var(--orange),#ff6600);">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects" class="sp">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:40px;" class="fu">
+      <div class="lbl">Our Work</div>
+      <div class="h2">Featured Projects</div>
+      <p class="sub">A showcase of digital solutions we've built for clients across various industries in India and beyond.</p>
+    </div>
+    <div class="filter-row fu">
+      <button class="fb ac" data-f="all">All Projects</button>
+      <button class="fb" data-f="web">Web Dev</button>
+      <button class="fb" data-f="app">Mobile Apps</button>
+      <button class="fb" data-f="software">Software</button>
+      <button class="fb" data-f="it">IT Support</button>
+    </div>
+    <div class="proj-grid" id="projGrid">
+      <div class="pc fu" data-cat="web"><div class="pc-thumb bg1"><span style="position:relative;z-index:1;">🛒</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--cyan)"><i class="fas fa-globe"></i> Web Dev</div><h5>E-Commerce Platform</h5><p>Full-stack store with product management, payment gateway & admin dashboard.</p><div class="pc-tags"><span class="ptag">PHP</span><span class="ptag">MySQL</span><span class="ptag">Bootstrap</span><span class="ptag">Razorpay</span></div><div class="pc-links"><a href="#contact" class="pl pri">Demo</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+      <div class="pc fu" data-cat="web"><div class="pc-thumb bg1"><span style="position:relative;z-index:1;">🏥</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--cyan)"><i class="fas fa-globe"></i> Web Dev</div><h5>Hospital Management System</h5><p>Comprehensive HMS with patients, appointments, doctor scheduling and billing.</p><div class="pc-tags"><span class="ptag">Laravel</span><span class="ptag">Vue.js</span><span class="ptag">MySQL</span><span class="ptag">REST API</span></div><div class="pc-links"><a href="#contact" class="pl pri">Demo</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+      <div class="pc fu" data-cat="app"><div class="pc-thumb bg2"><span style="position:relative;z-index:1;">📱</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--purple)"><i class="fas fa-mobile-alt"></i> Mobile App</div><h5>Food Delivery App</h5><p>Cross-platform app with real-time tracking, restaurant panel & delivery partner app.</p><div class="pc-tags"><span class="ptag">React Native</span><span class="ptag">Node.js</span><span class="ptag">Firebase</span><span class="ptag">Maps</span></div><div class="pc-links"><a href="#contact" class="pl pri">Demo</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+      <div class="pc fu" data-cat="software"><div class="pc-thumb bg3"><span style="position:relative;z-index:1;">📊</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--green)"><i class="fas fa-laptop-code"></i> Software</div><h5>School ERP System</h5><p>Complete ERP — admissions, fees, attendance, marksheets and parent portal.</p><div class="pc-tags"><span class="ptag">Python</span><span class="ptag">Django</span><span class="ptag">PostgreSQL</span><span class="ptag">React</span></div><div class="pc-links"><a href="#contact" class="pl pri">Demo</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+      <div class="pc fu" data-cat="app"><div class="pc-thumb bg2"><span style="position:relative;z-index:1;">💼</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--purple)"><i class="fas fa-mobile-alt"></i> Mobile App</div><h5>Job Portal App</h5><p>Job listing platform with employer & candidate profiles, resume upload & real-time chat.</p><div class="pc-tags"><span class="ptag">Flutter</span><span class="ptag">Dart</span><span class="ptag">Firebase</span><span class="ptag">Cloud</span></div><div class="pc-links"><a href="#contact" class="pl pri">Demo</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+      <div class="pc fu" data-cat="it"><div class="pc-thumb bg4"><span style="position:relative;z-index:1;">🖥️</span></div><div class="pc-body"><div class="pc-cat" style="color:var(--orange)"><i class="fas fa-tools"></i> IT Support</div><h5>Office IT Infrastructure</h5><p>Full network setup, server config, cybersecurity & staff training for 50-person office.</p><div class="pc-tags"><span class="ptag">Networking</span><span class="ptag">Win Server</span><span class="ptag">Security</span><span class="ptag">Cloud</span></div><div class="pc-links"><a href="#contact" class="pl pri">Case Study</a><a href="#contact" class="pl">Enquire</a></div></div></div>
+    </div>
+    <div style="text-align:center;margin-top:44px;" class="fu"><a href="#contact" class="btn-g">Start Your Project 🚀</a></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews" class="sp">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:44px;" class="fu">
+      <div class="lbl">Client Reviews</div>
+      <div class="h2">What Our Clients Say</div>
+      <p class="sub">Real feedback from real clients. We let results — and our clients — speak for themselves.</p>
+    </div>
+    <div class="rev-stats fu">
+      <div class="rs"><div class="rs-n" style="color:var(--gold);">4.9★</div><div class="rs-l">Avg Rating</div></div>
+      <div class="rs"><div class="rs-n" style="color:var(--cyan);" data-c="30">0</div><div class="rs-l">Happy Clients</div></div>
+      <div class="rs"><div class="rs-n" style="color:var(--green);">100%</div><div class="rs-l">Satisfaction</div></div>
+      <div class="rs"><div class="rs-n" style="color:var(--purple);" data-c="50">0</div><div class="rs-l">Projects Done</div></div>
+    </div>
+    <div class="rev-grid">
+      <div class="rv fu"><div class="stars">★★★★★</div><p class="rv-txt">"ASP Codex delivered our e-commerce website ahead of schedule and it looks absolutely stunning. Sales increased 40% in the first month after launch!"</p><div class="rv-auth"><div class="rv-av">RK</div><div><div class="rv-name">Rahul Kumar</div><div class="rv-loc">📍 Mumbai, Maharashtra</div><span class="rv-svc">Website Dev</span></div></div></div>
+      <div class="rv fu"><div class="stars">★★★★★</div><p class="rv-txt">"Arbaj and his team built our hospital management system from scratch. The attention to detail and post-launch support has been exceptional. Worth every rupee!"</p><div class="rv-auth"><div class="rv-av">DS</div><div><div class="rv-name">Dr. Sneha Patil</div><div class="rv-loc">📍 Pune, Maharashtra</div><span class="rv-svc">Custom Software</span></div></div></div>
+      <div class="rv fu"><div class="stars">★★★★★</div><p class="rv-txt">"Our food delivery app was completed in record time. The UI is modern, the backend is rock solid, and the team was always available. 10/10!"</p><div class="rv-auth"><div class="rv-av">AM</div><div><div class="rv-name">Aditya More</div><div class="rv-loc">📍 Nashik, Maharashtra</div><span class="rv-svc">Mobile App</span></div></div></div>
+      <div class="rv fu"><div class="stars">★★★★★</div><p class="rv-txt">"The static website for my shop is beautiful! Very affordable price and fast delivery. My customers love the new website. Thank you ASP Codex!"</p><div class="rv-auth"><div class="rv-av">PJ</div><div><div class="rv-name">Priya Joshi</div><div class="rv-loc">📍 Aurangabad, Maharashtra</div><span class="rv-svc">Static Website ₹6,000</span></div></div></div>
+      <div class="rv fu"><div class="stars">★★★★★</div><p class="rv-txt">"Complete IT setup for our office of 45 employees was done seamlessly. Network, servers, security — everything handled professionally."</p><div class="rv-auth"><div class="rv-av">VB</div><div><div class="rv-name">Vikram Bhosale</div><div class="rv-loc">📍 Solapur, Maharashtra</div><span class="rv-svc">IT Support</span></div></div></div>
+      <div class="rv fu"><div class="stars">★★★★☆</div><p class="rv-txt">"Our school ERP is working flawlessly. Attendance, fees, marksheets — everything digitized. The team trained our staff patiently. Very satisfied!"</p><div class="rv-auth"><div class="rv-av">KN</div><div><div class="rv-name">Kavita Nair</div><div class="rv-loc">📍 Kolhapur, Maharashtra</div><span class="rv-svc">School ERP</span></div></div></div>
+    </div>
+    <div class="rev-form fu">
+      <div style="margin-bottom:28px;"><div class="lbl">Leave a Review</div><div class="h2" style="font-size:1.5rem;">Share Your Experience</div></div>
+      <form id="revForm">
+        <div class="form-row">
+          <div class="form-g"><label>Your Name *</label><input class="inp" id="rn" placeholder="Full Name" required/></div>
+          <div class="form-g"><label>Service Used *</label><select class="inp" id="rs" required><option value="">Select...</option><option>Website Development</option><option>Mobile App Development</option><option>Custom Software</option><option>IT Support</option><option>Other</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-g"><label>City / Location</label><input class="inp" id="rc" placeholder="City, State"/></div>
+          <div class="form-g"><label>Your Rating *</label><div class="star-pick" id="spick"><span class="sp-s" data-v="1">★</span><span class="sp-s" data-v="2">★</span><span class="sp-s" data-v="3">★</span><span class="sp-s" data-v="4">★</span><span class="sp-s" data-v="5">★</span></div><input type="hidden" id="rr" value="0"/></div>
+        </div>
+        <div class="form-g"><label>Your Review *</label><textarea class="inp" id="rt" rows="4" placeholder="Share your experience with ASP Codex Solutions..." required></textarea></div>
+        <button type="submit" class="btn-g"><i class="fas fa-star" style="margin-right:8px;"></i>Submit Review</button>
+        <div id="r-ok" class="alert-ok"><i class="fas fa-check-circle" style="margin-right:8px;"></i>Thank you for your review! 🙏</div>
+      </form>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact" class="sp">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:52px;" class="fu">
+      <div class="lbl">Get In Touch</div>
+      <div class="h2">Let's Build Your Digital Future 🚀</div>
+      <p class="sub">Ready to launch your project? Send us a message and we'll get back within 24 hours.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="fl">
+        <div class="form-wrap">
+          <form id="cForm">
+            <div class="form-row">
+              <div class="form-g"><label>Full Name *</label><input class="inp" id="cn" placeholder="Your Full Name" required/></div>
+              <div class="form-g"><label>Phone Number *</label><input class="inp" id="cp" placeholder="+91 9876543210" required/></div>
+            </div>
+            <div class="form-g"><label>Email Address *</label><input class="inp" id="ce" type="email" placeholder="you@example.com" required/></div>
+            <div class="form-row">
+              <div class="form-g"><label>Service Required</label><select class="inp" id="cs"><option value="">Select service...</option><option>Static Website – ₹6,000</option><option>Dynamic Website – ₹15,000</option><option>Mobile App Development</option><option>Custom Software Solutions</option><option>Complete IT Support</option><option>UI/UX Design</option><option>Database & API Solutions</option><option>Other / Custom Quote</option></select></div>
+              <div class="form-g"><label>Budget Range</label><select class="inp" id="cb"><option value="">Select budget...</option><option>Under ₹10,000</option><option>₹10,000 – ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>Above ₹1,00,000</option></select></div>
+            </div>
+            <div class="form-g"><label>Project Details *</label><textarea class="inp" id="cm" rows="5" placeholder="Tell us about your project — requirements, timeline, goals..." required></textarea></div>
+            <button type="submit" class="btn-g" id="cBtn" style="width:100%;justify-content:center;"><i class="fas fa-paper-plane" style="margin-right:8px;"></i>Send Message</button>
+            <div id="c-ok" class="alert-ok"><i class="fas fa-check-circle" style="margin-right:8px;"></i>Message sent! We'll contact you within 24 hours. 🚀</div>
+            <div id="c-err" class="alert-err"><i class="fas fa-times-circle" style="margin-right:8px;"></i>Failed to send. Please email <a href="mailto:info.aspcodex@gmail.com" style="color:var(--cyan);">info.aspcodex@gmail.com</a> directly.</div>
+          </form>
+        </div>
+      </div>
+      <div class="fr">
+        <div class="c-aside">
+          <div class="h2" style="font-size:1.15rem;margin-bottom:22px;">Contact Information</div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-user"></i></div><div><h6>Lead Developer</h6><p>Arbaj Panhalkar</p></div></div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-phone"></i></div><div><h6>Phone / WhatsApp</h6><p>+91 9370329224</p></div></div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-envelope"></i></div><div><h6>Email</h6><p style="font-size:.82rem;">info.aspcodex@gmail.com</p></div></div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-map-marker-alt"></i></div><div><h6>Location</h6><p>India 🇮🇳</p></div></div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-clock"></i></div><div><h6>Response Time</h6><p>Within 24 Hours</p></div></div>
+          <div class="c-item"><div class="c-ico"><i class="fas fa-calendar-check"></i></div><div><h6>Availability</h6><p>Mon – Sat, 9AM – 8PM</p></div></div>
+          <div class="quick-btns">
+            <a href="tel:+919370329224" class="qb qb-call"><i class="fas fa-phone"></i> Call Now</a>
+            <a href="https://wa.me/919370329224?text=Hi%20Arbaj,%20I%20need%20help%20with%20my%20project" target="_blank" class="qb qb-wa"><i class="fab fa-whatsapp"></i> WhatsApp Chat</a>
+            <a href="mailto:info.aspcodex@gmail.com" class="qb qb-mail"><i class="fas fa-envelope"></i> Send Email</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">ASP <span>Codex</span> Solutions</div>
+        <div style="color:var(--muted);font-size:.82rem;margin-top:4px;">Smart IT. Smart Future.</div>
+        <p class="foot-about">Delivering cutting-edge digital solutions from India to the world. Your vision, our code — together we build the future.</p>
+        <div class="socials">
+          <a href="#" class="sc-i"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="sc-i"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="sc-i"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://wa.me/919370329224" class="sc-i"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="sc-i"><i class="fab fa-twitter"></i></a>
+          <a href="mailto:info.aspcodex@gmail.com" class="sc-i"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-h">Services</div>
+        <ul class="foot-ul"><li><a href="#services">Website Development</a></li><li><a href="#services">Mobile App Dev</a></li><li><a href="#services">Custom Software</a></li><li><a href="#services">IT Support</a></li><li><a href="#services">UI/UX Design</a></li><li><a href="#services">Database & API</a></li></ul>
+      </div>
+      <div>
+        <div class="foot-h">Company</div>
+        <ul class="foot-ul"><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#projects">Projects</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <div class="foot-h">Contact</div>
+        <div class="foot-ci"><i class="fas fa-user"></i><span>Arbaj Panhalkar</span></div>
+        <div class="foot-ci"><i class="fas fa-phone"></i><span>+91 9370329224</span></div>
+        <div class="foot-ci"><i class="fas fa-envelope"></i><span>info.aspcodex@gmail.com</span></div>
+        <div class="foot-ci"><i class="fas fa-map-marker-alt"></i><span>India 🇮🇳</span></div>
+        <div style="margin-top:18px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);border-radius:13px;padding:16px 18px;">
+          <div style="font-size:.7rem;color:var(--cyan);letter-spacing:1px;font-weight:700;margin-bottom:6px;">PRICING</div>
+          <div style="font-size:.83rem;color:var(--muted);">🖥️ Static Website – <b style="color:var(--cyan);">₹6,000</b></div>
+          <div style="font-size:.83rem;color:var(--muted);margin-top:5px;">⚡ Dynamic Website – <b style="color:var(--orange);">₹15,000</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 ASP Codex Solutions. All rights reserved.</p>
+      <div class="foot-bottom-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#contact">Contact</a></div>
+      <p>Made with ❤️ by <span style="color:var(--cyan);">Arbaj Panhalkar</span></p>
+    </div>
+  </div>
+</footer>
+
+<button id="sct" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+// ── Particles ──
+const cvs=document.getElementById('cvs'),ctx=cvs.getContext('2d');
+function resize(){cvs.width=window.innerWidth;cvs.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const pts=Array.from({length:70},()=>({x:Math.random()*cvs.width,y:Math.random()*cvs.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.5+.5}));
+function draw(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cvs.width)p.vx*=-1;if(p.y<0||p.y>cvs.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(0,212,255,.5)';ctx.fill();});
+  pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<110){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(0,212,255,${(110-d)/750})`;ctx.lineWidth=.5;ctx.stroke();}}));
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ── Scroll ──
+const nav=document.getElementById('nav'),sct=document.getElementById('sct');
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  nav.classList.toggle('sc',y>60);
+  sct.classList.toggle('show',y>400);
+  ['home','about','services','projects','reviews','contact'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const lk=document.querySelector(`.nl[href="#${id}"]`);
+    if(lk){lk.classList.toggle('act',y+120>=el.offsetTop&&y+120<el.offsetTop+el.offsetHeight);}
+  });
+});
+
+// ── Mobile Nav ──
+let mn=false;
+function toggleNav(){mn=!mn;document.getElementById('mobMenu').style.display=mn?'block':'none';}
+function closeNav(){mn=false;document.getElementById('mobMenu').style.display='none';}
+
+// ── Scroll Animations ──
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');obs.unobserve(x.target);}});},{threshold:.1});
+document.querySelectorAll('.fu,.fl,.fr').forEach(el=>obs.observe(el));
+
+// ── Skill Bars ──
+const skObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.querySelectorAll('.sk-fill').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.w+'%';},200);});skObs.unobserve(x.target);}});},{threshold:.3});
+document.querySelectorAll('.about-card').forEach(el=>skObs.observe(el));
+
+// ── Counters ──
+let cRan=false;
+function runCounters(){if(cRan)return;cRan=true;document.querySelectorAll('[data-c]').forEach(el=>{const t=+el.dataset.c;let cur=0;const step=t/60;const ti=setInterval(()=>{cur+=step;if(cur>=t){cur=t;clearInterval(ti);}el.textContent=Math.floor(cur);},20);});}
+const cObs=new IntersectionObserver(e=>{if(e[0].isIntersecting){runCounters();cObs.disconnect();}},{threshold:.3});
+const hs=document.querySelector('.hero-stats');if(hs)cObs.observe(hs);
+
+// ── Project Filter ──
+document.querySelectorAll('.fb').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.fb').forEach(b=>b.classList.remove('ac'));
+    btn.classList.add('ac');
+    const f=btn.dataset.f;
+    document.querySelectorAll('.pc').forEach(c=>{
+      const show=f==='all'||c.dataset.cat===f;
+      c.style.display=show?'':'none';
+      if(show){c.classList.remove('vis');setTimeout(()=>c.classList.add('vis'),60);}
+    });
+  });
+});
+
+// ── Star Rating ──
+let selR=0;
+document.querySelectorAll('.sp-s').forEach(s=>{
+  s.addEventListener('mouseover',()=>{const v=+s.dataset.v;document.querySelectorAll('.sp-s').forEach(x=>x.classList.toggle('ac',+x.dataset.v<=v));});
+  s.addEventListener('click',()=>{selR=+s.dataset.v;document.getElementById('rr').value=selR;document.querySelectorAll('.sp-s').forEach(x=>x.classList.toggle('ac',+x.dataset.v<=selR));});
+});
+document.getElementById('spick').addEventListener('mouseleave',()=>{document.querySelectorAll('.sp-s').forEach(x=>x.classList.toggle('ac',+x.dataset.v<=selR));});
+
+// ── Review Form ──
+document.getElementById('revForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ok=document.getElementById('r-ok');ok.style.display='block';
+  document.getElementById('revForm').reset();
+  document.querySelectorAll('.sp-s').forEach(s=>s.classList.remove('ac'));
+  selR=0;setTimeout(()=>ok.style.display='none',5000);
+});
+
+// ── Contact Form with EmailJS ── ✅ CORRECT ORDER
+document.getElementById('cForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('cBtn');
+  const ok  = document.getElementById('c-ok');
+  const err = document.getElementById('c-err');
+  ok.style.display='none'; err.style.display='none';
+  btn.innerHTML='<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Sending...';
+  btn.disabled=true;
+
+  const params = {
+    from_name:  document.getElementById('cn').value,
+    from_email: document.getElementById('ce').value,
+    phone:      document.getElementById('cp').value,
+    service:    document.getElementById('cs').value,
+    budget:     document.getElementById('cb').value,
+    message:    document.getElementById('cm').value
+  };
+
+  emailjs.send('service_t505678', 'template_ph80rog', params)
+    .then(function() {
+      ok.style.display='block';
+      document.getElementById('cForm').reset();
+      btn.innerHTML='<i class="fas fa-paper-plane" style="margin-right:8px;"></i>Send Message';
+      btn.disabled=false;
+      setTimeout(()=>ok.style.display='none', 6000);
+    }, function(error) {
+      console.error('EmailJS Error:', error);
+      err.style.display='block';
+      btn.innerHTML='<i class="fas fa-paper-plane" style="margin-right:8px;"></i>Send Message';
+      btn.disabled=false;
+      setTimeout(()=>err.style.display='none', 8000);
+    });
+});
+</script>
+</body>
+</html>
